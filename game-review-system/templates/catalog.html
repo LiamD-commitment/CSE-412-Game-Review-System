@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Genres & Developers{% endblock %}
+{% block content %}
+<h1>Genres &amp; Developers</h1>
+
+<section class="two-col even">
+  {% for kind, items, idcol, namecol, param in [
+       ('genre', genres, 'genreid', 'genrename', 'genre'),
+       ('developer', developers, 'developerid', 'developername', 'developer')] %}
+  <div>
+    <h2>{{ kind|capitalize }}s</h2>
+    <table class="table">
+      <thead><tr><th>Name</th><th>Games</th>{% if current_user %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for it in items %}
+        <tr>
+          <td><a href="{{ url_for('index', **{param: it[idcol]}) }}">{{ it[namecol] }}</a></td>
+          <td>{{ it.games }}</td>
+          {% if current_user %}
+          <td class="right">
+            <form method="post" action="{{ url_for('catalog_delete', kind=kind, item_id=it[idcol]) }}"
+                  onsubmit="return confirm('Delete this {{ kind }}?');">
+              <button class="btn danger small" type="submit">Delete</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if current_user %}
+    <form class="inline-add" method="post">
+      <input type="hidden" name="kind" value="{{ kind }}">
+      <input name="name" placeholder="New {{ kind }} name" maxlength="100" required>
+      <button class="btn small" type="submit">Add {{ kind }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

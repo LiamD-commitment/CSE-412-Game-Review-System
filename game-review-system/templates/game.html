@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← All games</a>
+
+<section class="game-head card">
+  <div class="game-info">
+    <h1>{{ game.title }}</h1>
+    <div class="meta">
+      {% for ge in game.genres %}
+        <a class="tag" href="{{ url_for('index', genre=ge.genreid) }}">{{ ge.genrename }}</a>
+      {% endfor %}
+    </div>
+    <dl class="facts">
+      <dt>Developer</dt>
+      <dd>{% for d in game.developers %}<a href="{{ url_for('index', developer=d.developerid) }}">{{ d.developername }}</a>{{ ', ' if not loop.last }}{% else %}Unknown{% endfor %}</dd>
+      <dt>Released</dt><dd>{{ game.releasedate.strftime('%B %d, %Y') }}</dd>
+    </dl>
+    <p>{{ game.description or 'No description yet.' }}</p>
+    {% if current_user %}
+    <div class="actions">
+      <a class="btn ghost small" href="{{ url_for('game_edit', game_id=game.gameid) }}">Edit game</a>
+      <form method="post" action="{{ url_for('game_delete', game_id=game.gameid) }}"
+            onsubmit="return confirm('Delete this game? This cannot be undone.');">
+        <button class="btn danger small" type="submit">Delete game</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  <div class="rating-box">
+    {% if game.avg_rating %}
+      <div class="big-score">{{ game.avg_rating }}</div>
+      <div class="stars">{{ game.avg_rating|stars }}</div>
+    {% else %}
+      <div class="big-score none">–</div>
+      <div class="muted">Not rated yet</div>
+    {% endif %}
+    <div class="muted">{{ game.review_count }} review{{ '' if game.review_count == 1 else 's' }}</div>
+  </div>
+</section>
+
+<section class="two-col">
+  <div>
+    <h2>Reviews</h2>
+    {% for r in reviews %}
+    <article class="card review {{ 'mine' if my_review and r.reviewid == my_review.reviewid }}">
+      <div class="review-top">
+        <strong>{{ r.username }}</strong>
+        <span class="stars">{{ r.rating|stars }}</span>
+        <span class="muted">{{ r.reviewdate.strftime('%b %d, %Y') }}</span>
+      </div>
+      {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+      {% if my_review and r.reviewid == my_review.reviewid %}
+      <div class="actions">
+        <a class="btn ghost small" href="{{ url_for('review_edit', review_id=r.reviewid) }}">Edit</a>
+        <form method="post" action="{{ url_for('review_delete', review_id=r.reviewid) }}"
+              onsubmit="return confirm('Delete your review?');">
+          <button class="btn danger small" type="submit">Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    <p class="empty">No reviews yet. Be the first!</p>
+    {% endfor %}
+  </div>
+
+  <aside>
+    <h2>Your review</h2>
+    {% if not current_user %}
+      <div class="card"><p><a href="{{ url_for('login', next=request.path) }}">Log in</a> to write a review.</p></div>
+    {% elif my_review %}
+      <div class="card"><p>You gave this game <span class="stars">{{ my_review.rating|stars }}</span>.
+        You can edit or delete your review on the left.</p></div>
+    {% else %}
+    <form class="card form" method="post" action="{{ url_for('review_add', game_id=game.gameid) }}">
+      <label>Rating</label>
+      <div class="star-input">
+        {% for n in range(5, 0, -1) %}
+          <input type="radio" id="s{{ n }}" name="rating" value="{{ n }}" required>
+          <label for="s{{ n }}" title="{{ n }} star{{ 's' if n > 1 }}">★</label>
+        {% endfor %}
+      </div>
+      <label for="comment">Comment (optional)</label>
+      <textarea id="comment" name="comment" rows="4" placeholder="What did you think?"></textarea>
+      <button class="btn" type="submit">Post review</button>
+    </form>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

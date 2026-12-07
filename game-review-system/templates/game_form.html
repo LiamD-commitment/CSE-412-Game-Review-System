@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ' + game.title if editing else 'Add a game' }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('game_detail', game_id=game.gameid) if editing else url_for('index') }}">← Back</a>
+<h1>{{ 'Edit ' + game.title if editing else 'Add a game' }}</h1>
+
+<form class="card form narrow" method="post">
+  <label for="title">Title</label>
+  <input id="title" name="title" value="{{ form.title }}" maxlength="100" required>
+
+  <label for="releasedate">Release date</label>
+  <input id="releasedate" type="date" name="releasedate" value="{{ form.releasedate }}" required>
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="3">{{ form.description }}</textarea>
+
+  <label>Genres (pick at least one)</label>
+  <div class="checks">
+    {% for ge in genres %}
+    <label class="check"><input type="checkbox" name="genres" value="{{ ge.genreid }}"
+      {{ 'checked' if ge.genreid in form.genre_ids }}> {{ ge.genrename }}</label>
+    {% endfor %}
+  </div>
+
+  <label for="developer">Developer</label>
+  <select id="developer" name="developer">
+    <option value="">-- choose --</option>
+    {% for d in developers %}
+    <option value="{{ d.developerid }}" {{ 'selected' if d.developerid == form.developer_id }}>{{ d.developername }}</option>
+    {% endfor %}
+  </select>
+  <input name="new_developer" value="{{ form.new_developer }}" maxlength="100"
+         placeholder="...or type a new developer name">
+
+  <button class="btn" type="submit">{{ 'Save changes' if editing else 'Add game' }}</button>
+</form>
+{% endblock %}

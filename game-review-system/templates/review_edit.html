@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Edit review{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('game_detail', game_id=review.gameid) }}">← {{ review.title }}</a>
+<h1>Edit your review of {{ review.title }}</h1>
+
+<form class="card form narrow" method="post">
+  <label>Rating</label>
+  <div class="star-input">
+    {% for n in range(5, 0, -1) %}
+      <input type="radio" id="s{{ n }}" name="rating" value="{{ n }}" {{ 'checked' if n == review.rating }} required>
+      <label for="s{{ n }}">★</label>
+    {% endfor %}
+  </div>
+  <label for="comment">Comment</label>
+  <textarea id="comment" name="comment" rows="5">{{ review.comment or '' }}</textarea>
+  <button class="btn" type="submit">Save changes</button>
+</form>
+{% endblock %}

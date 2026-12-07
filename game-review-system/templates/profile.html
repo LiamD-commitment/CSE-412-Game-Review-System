@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}{% endblock %}
+{% block content %}
+<h1>{{ user.username }}</h1>
+
+<section class="two-col">
+  <div>
+    <h2>My reviews</h2>
+    <p class="muted">{{ stats.total }} review{{ '' if stats.total == 1 else 's' }}
+      {% if stats.avg_given %} · average rating given: {{ stats.avg_given }}{% endif %}</p>
+    {% for r in reviews %}
+    <article class="card review">
+      <div class="review-top">
+        <a href="{{ url_for('game_detail', game_id=r.gameid) }}"><strong>{{ r.title }}</strong></a>
+        <span class="stars">{{ r.rating|stars }}</span>
+        <span class="muted">{{ r.reviewdate.strftime('%b %d, %Y') }}</span>
+      </div>
+      {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+      <div class="actions">
+        <a class="btn ghost small" href="{{ url_for('review_edit', review_id=r.reviewid) }}">Edit</a>
+        <form method="post" action="{{ url_for('review_delete', review_id=r.reviewid) }}"
+              onsubmit="return confirm('Delete this review?');">
+          <input type="hidden" name="next" value="{{ url_for('profile') }}">
+          <button class="btn danger small" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <p class="empty">You haven't written any reviews yet. <a href="{{ url_for('index') }}">Find a game</a>.</p>
+    {% endfor %}
+  </div>
+
+  <aside>
+    <h2>Account</h2>
+    <form class="card form" method="post">
+      <label>Username</label>
+      <input value="{{ user.username }}" disabled>
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" value="{{ user.email }}" maxlength="50" required>
+      <label for="new_password">New password (leave blank to keep)</label>
+      <input id="new_password" type="password" name="new_password" minlength="6">
+      <button class="btn" type="submit">Update account</button>
+    </form>
+  </aside>
+</section>
+{% endblock %}

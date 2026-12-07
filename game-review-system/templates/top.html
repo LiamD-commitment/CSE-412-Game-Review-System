@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Top Rated{% endblock %}
+{% block content %}
+<h1>Top rated games</h1>
+<form class="filters" method="get">
+  <select name="genre" onchange="this.form.submit()">
+    <option value="">All genres</option>
+    {% for ge in genres %}
+    <option value="{{ ge.genreid }}" {{ 'selected' if ge.genreid == genre_id }}>{{ ge.genrename }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="btn" type="submit">Filter</button></noscript>
+</form>
+
+<table class="table">
+  <thead><tr><th>#</th><th>Game</th><th>Average</th><th></th><th>Reviews</th></tr></thead>
+  <tbody>
+  {% for g in games %}
+    <tr>
+      <td class="rank">{{ loop.index }}</td>
+      <td><a href="{{ url_for('game_detail', game_id=g.gameid) }}">{{ g.title }}</a></td>
+      <td><strong>{{ g.average_rating }}</strong></td>
+      <td class="stars">{{ g.average_rating|stars }}</td>
+      <td>{{ g.total_reviews }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No rated games in this genre yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

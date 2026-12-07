@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Game Review System{% endblock %} | GRS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark"></span>GRS</a>
+      <nav class="mainnav">
+        <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint == 'index' }}">Games</a>
+        <a href="{{ url_for('top_rated') }}" class="{{ 'on' if request.endpoint == 'top_rated' }}">Top Rated</a>
+        <a href="{{ url_for('all_reviews') }}" class="{{ 'on' if request.endpoint == 'all_reviews' }}">Reviews</a>
+        <a href="{{ url_for('catalog') }}" class="{{ 'on' if request.endpoint == 'catalog' }}">Genres &amp; Developers</a>
+      </nav>
+      <div class="account">
+        {% if current_user %}
+          <a class="btn small" href="{{ url_for('game_new') }}">+ Add Game</a>
+          <a href="{{ url_for('profile') }}" class="user-chip">{{ current_user }}</a>
+          <a href="{{ url_for('logout') }}" class="muted-link">Log out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="muted-link">Log in</a>
+          <a class="btn small" href="{{ url_for('register') }}">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="wrap footer">CSE 412 · Game Review System · Liam Dang, Kevin Nguyen, Andrei Garcia, Kenneth Nguyen</footer>
+</body>
+</html>
